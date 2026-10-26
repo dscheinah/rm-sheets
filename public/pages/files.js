@@ -15,7 +15,7 @@ page.register('files', ({render, show, action, listen}) => {
         const moveUp = `<button type="button" title="nach oben" data-up="${file.id}">⇑</button>`;
         const moveDown = `<button type="button" title="nach unten" data-down="${file.id}">⇓</button>`;
         const remove = `<button type="button" title="entfernen" data-remove="${file.id}">🗑</button>`;
-        list.push(`<li>${moveUp}${moveDown}<span>${file.name}</span>${remove}</li>`);
+        list.push(`<li draggable="true" data-id="${file.id}">${moveUp}${moveDown}<span>${file.name}</span>${remove}</li>`);
         selectedFiles[file.original] = true;
       });
       li.innerHTML = `<details open><summary>${folder.name}</summary><ol>${list.join('')}</ol></details>`;
@@ -48,6 +48,52 @@ page.register('files', ({render, show, action, listen}) => {
   action('#files-search', 'input', (event, target) => {
     state.dispatch('loading', true);
     state.dispatch('files-available', target.value);
+  });
+
+  action('#files ol li', 'dragstart', (event, target) => {
+    event.dataTransfer.setData('text/plain', target.dataset.id);
+    event.dataTransfer.effectAllowed = 'move';
+  });
+  action('#files ol li', 'dragover', (event, target) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    target.style.background = 'var(--secondary-color-highlight)';
+  });
+  action('#files ol li', 'dragleave', (event, target) => {
+    target.style.background = null;
+  });
+  action('#files ol li', 'dragend', () => {
+    helper.set('#files li', 'style', '');
+  });
+  action('#files ol li', 'drop', (event, target) => {
+    event.preventDefault();
+
+    const dragged = parseInt(event.dataTransfer.getData('text/plain'));
+    const dropped = parseInt(target.dataset.id);
+    if (dragged === dropped) {
+      return;
+    }
+
+    const folder = selected.find((element) => element.children.find((file) => file.id === dragged));
+    if (!folder) {
+      return;
+    }
+
+    const draggedIndex = folder.children.findIndex((file) => file.id === dragged);
+    if (draggedIndex === -1) {
+      return;
+    }
+
+    const [file] = folder.children.splice(draggedIndex, 1);
+
+    const droppedIndex = folder.children.findIndex((file) => file.id === dropped);
+    if (droppedIndex === -1) {
+      return;
+    }
+
+    folder.children.splice(draggedIndex > droppedIndex ? droppedIndex : droppedIndex + 1, 0, file);
+
+    state.set('files-selected', selected);
   });
 
   action('#files [data-up]', 'click', (event, target) => {
