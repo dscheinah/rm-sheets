@@ -45,6 +45,7 @@
 
     #files-selected ol {
         padding: 0;
+        counter-reset: selected;
     }
 
     #files-selected ol li {
@@ -52,6 +53,7 @@
         align-items: center;
         border-bottom: 1px solid var(--primary-color-highlight);
         padding: .5em 0;
+        counter-increment: selected;
     }
 
     #files-selected ol li:first-child [data-up] {
@@ -65,6 +67,11 @@
     #files-selected span {
         width: 100%;
         margin: 0 1em;
+    }
+
+    #files-selected span:before {
+        content: counter(selected) ". ";
+        margin-right: .5em;
     }
 
     #files-selected button {
