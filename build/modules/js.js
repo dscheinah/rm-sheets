@@ -29,7 +29,7 @@ function defaults() {
                     // Enable the import of polyfills and runtime.
                     '@babel/plugin-transform-runtime',
                     // Class properties are used by the sx library.
-                    '@babel/plugin-proposal-class-properties',
+                    '@babel/plugin-transform-class-properties',
                 ],
             }),
             rollupTerser(),
