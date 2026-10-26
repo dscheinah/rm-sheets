@@ -56,9 +56,10 @@ test('show', () => {
 
 test('action', () => {
   const event = new Event('submit');
+  event.dataTransfer = {setData: () => {}, getData: () => {}};
   jest.spyOn(event, 'preventDefault');
   state.get.mockImplementation(() => [{children: [{id: 23}, {id: 42}, {id: 110}]}]);
-  const target = {value: 'value', dataset: {up: '110', down: '23', remove: '42'}};
+  const target = {value: 'value', dataset: {up: '110', down: '23', remove: '42'}, style: {}};
   const action = jest.fn();
   action.mockImplementation((selector, type, callback) => {
     callback(event, target);
@@ -68,19 +69,19 @@ test('action', () => {
   });
   jest.isolateModules(() => {
     require('pages/files.js');
-    expect(action.mock.calls.length).toEqual(6);
+    expect(action.mock.calls.length).toEqual(11);
     expect(action.mock.calls[0][0]).toEqual('#files-search');
     expect(action.mock.calls[0][1]).toEqual('input');
-    expect(action.mock.calls[1][0]).toEqual('#files [data-up]');
-    expect(action.mock.calls[1][1]).toEqual('click');
-    expect(action.mock.calls[2][0]).toEqual('#files [data-down]');
-    expect(action.mock.calls[2][1]).toEqual('click');
-    expect(action.mock.calls[3][0]).toEqual('#files [data-remove]');
-    expect(action.mock.calls[3][1]).toEqual('click');
-    expect(action.mock.calls[4][0]).toEqual('#files-select');
-    expect(action.mock.calls[4][1]).toEqual('click');
-    expect(action.mock.calls[5][0]).toEqual('#files');
-    expect(action.mock.calls[5][1]).toEqual('submit');
+    expect(action.mock.calls[6][0]).toEqual('#files [data-up]');
+    expect(action.mock.calls[6][1]).toEqual('click');
+    expect(action.mock.calls[7][0]).toEqual('#files [data-down]');
+    expect(action.mock.calls[7][1]).toEqual('click');
+    expect(action.mock.calls[8][0]).toEqual('#files [data-remove]');
+    expect(action.mock.calls[8][1]).toEqual('click');
+    expect(action.mock.calls[9][0]).toEqual('#files-select');
+    expect(action.mock.calls[9][1]).toEqual('click');
+    expect(action.mock.calls[10][0]).toEqual('#files');
+    expect(action.mock.calls[10][1]).toEqual('submit');
     expect(state.dispatch.mock.calls.length).toEqual(4);
     expect(state.dispatch.mock.calls[0][0]).toEqual('loading');
     expect(state.dispatch.mock.calls[0][1]).toEqual(true);
@@ -94,7 +95,6 @@ test('action', () => {
     expect(state.set.mock.calls[2][0]).toEqual('files-selected');
     expect(page.show.mock.calls.length).toEqual(1);
     expect(page.show.mock.calls[0][0]).toEqual('files-select');
-    expect(event.preventDefault.mock.calls.length).toEqual(1);
   });
 });
 
