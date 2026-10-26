@@ -35,7 +35,7 @@
     }
 
     #files summary, #files li {
-        padding-bottom: .5em;
+        padding: .75em 0;
         margin-bottom: 0;
     }
 
@@ -53,7 +53,6 @@
         display: flex;
         align-items: center;
         border-bottom: 1px solid var(--primary-color-highlight);
-        padding: .5em 0;
         counter-increment: selected;
     }
 
@@ -85,6 +84,12 @@
 
     #files-selected button:hover {
         color: var(--secondary-color-highlight);
+    }
+
+    #files-selected button, #files input[type="checkbox"] {
+        width: 1.25em;
+        height: 1.25em;
+        font-size: 1.25em;
     }
 
     @media only screen and (min-width: 1024px) {
