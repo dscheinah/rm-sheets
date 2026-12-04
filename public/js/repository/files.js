@@ -1,5 +1,14 @@
 let available;
 
+function normalize(string) {
+  return string
+    .toLowerCase()
+    .normalize('NFD') .replace(/\p{M}/gu, "")
+    .replace(/ß/g, "ss")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/[\s\W_]+/g, ' ');
+}
+
 export async function loadSelected() {
   const response = await fetch('selected');
   if (!response.ok) {
@@ -21,7 +30,7 @@ export async function loadAvailable(term) {
     available.forEach((folder) => {
       const filteredFolder = {name: folder.name, children: []};
       folder.children.forEach((file) => {
-        if (file.original.toLowerCase().includes(term.toLowerCase())) {
+        if (normalize(file.original).includes(normalize(term))) {
           filteredFolder.children.push(file);
         }
       });
